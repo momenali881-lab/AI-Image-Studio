@@ -50,6 +50,7 @@ class _StudioPageState extends State<StudioPage> {
   bool _busy = false;
   bool _adultMode = false;
   bool _adultConfirmed = false;
+  String _engine = 'sdxl';
   double _strength = 0.65;
   double _steps = 25;
   String _server = '';
@@ -95,7 +96,7 @@ class _StudioPageState extends State<StudioPage> {
           const SizedBox(height: 12),
           TextField(controller: key, obscureText: true, decoration: const InputDecoration(labelText: 'مفتاح API (اختياري)')),
           const SizedBox(height: 8),
-          const Text('الخادم يجب أن يدعم AUTOMATIC1111 API والمسار /sdapi/v1/img2img.', style: TextStyle(color: Colors.white60, fontSize: 12)),
+          const Text('الخادم الحالي يجب أن يدعم SDXL عبر المسار /sdapi/v1/img2img. لا تضع مفاتيح خدمات مدفوعة هنا.', style: TextStyle(color: Colors.white60, fontSize: 12)),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
@@ -150,6 +151,12 @@ class _StudioPageState extends State<StudioPage> {
       return;
     }
     if (_adultMode && !_adultConfirmed) return;
+    if (_engine != 'sdxl') {
+      setState(() => _message = _engine == 'comfyui'
+          ? 'ComfyUI قيد التجهيز؛ الخادم الحالي يشغّل SDXL مباشرة.'
+          : 'هذا المحرك السحابي لم يُربط بعد ببوابة آمنة. لن نطلب مفتاحك داخل التطبيق.');
+      return;
+    }
 
     setState(() { _busy = true; _message = 'جارٍ إرسال الصورة إلى خادم GPU…'; _result = null; });
     try {
@@ -232,6 +239,42 @@ class _StudioPageState extends State<StudioPage> {
               const SizedBox(width: 12),
               _imagePanel('النتيجة', _result),
             ]),
+            const SizedBox(height: 20),
+            DropdownButtonFormField<String>(
+              value: _engine,
+              decoration: const InputDecoration(
+                labelText: 'محرك الذكاء الاصطناعي',
+                prefixIcon: Icon(Icons.hub_outlined),
+              ),
+              items: const [
+                DropdownMenuItem(value: 'sdxl', child: Text('SDXL — Kaggle (متاح الآن)')),
+                DropdownMenuItem(value: 'comfyui', child: Text('ComfyUI — قيد التجهيز')),
+                DropdownMenuItem(value: 'gpt', child: Text('GPT Image 2.5 — سحابي مدفوع')),
+                DropdownMenuItem(value: 'seedream', child: Text('Seedream 4.5 — سحابي مدفوع')),
+              ],
+              onChanged: _busy ? null : (value) {
+                if (value != null) setState(() => _engine = value);
+              },
+            ),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: _panel,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: Colors.white10),
+              ),
+              child: Text(
+                _engine == 'sdxl'
+                    ? 'متاح الآن عبر جلسة Kaggle الحالية. الجلسة مؤقتة وقد تتوقف.'
+                    : _engine == 'comfyui'
+                        ? 'سيتيح مسارات متعددة مثل Inpainting وControlNet بعد إعداد خادم ComfyUI.'
+                        : _engine == 'gpt'
+                            ? 'خدمة سحابية مدفوعة. يتطلب ربطاً خلفياً آمناً ومراجعة سياسة المزود قبل الاستخدام.'
+                            : 'خدمة سحابية مدفوعة. السعر الإرشادي عبر Vercel AI Gateway هو 0.04 دولار للصورة، وقد يختلف حسب المزود والضرائب.',
+                style: const TextStyle(color: Colors.white70, fontSize: 12),
+              ),
+            ),
             const SizedBox(height: 20),
             TextField(controller: _prompt, maxLines: 3, decoration: const InputDecoration(labelText: 'وصف التعديل Prompt', hintText: 'صف كيف تريد أن تصبح الصورة…', alignLabelWithHint: true)),
             const SizedBox(height: 12),
