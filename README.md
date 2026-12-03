@@ -28,3 +28,17 @@ The app provides a content-mode preference, but the actual output is controlled 
 ## License
 
 MIT. Model weights and third-party services have their own licenses and terms; this repository does not redistribute model weights.
+
+## Multi-engine roadmap
+
+The Android client now exposes an engine selector:
+- **SDXL on Kaggle** is the currently connected engine and uses the existing authenticated-compatible image-to-image endpoint.
+- **ComfyUI** is shown as a planned open-source workflow backend for inpainting, ControlNet, and other graph-based pipelines. It is not connected by this UI change alone.
+- **GPT Image 2.5** (Sunburst/Flare) is a paid hosted provider and must be called through a secure server-side adapter. Never place an OpenAI API key in the Android app.
+- **Seedream 4.5** is a paid hosted provider. A Vercel AI Gateway listing currently advertises $0.04 per output image; actual cost depends on the selected provider and its current terms.
+
+The GPT Image and Seedream choices are currently informational placeholders; generation is intentionally blocked until secure server-side adapters, provider credentials, pricing disclosure, and policy checks are implemented. The app does not bypass provider safety systems. Provider availability and content rules vary; do not assume NSFW support.
+
+## Privacy and security
+
+Do not embed provider secrets in the APK or store them in client-side preferences. Paid-provider calls should go through a backend that keeps credentials server-side, applies per-user quotas, validates uploads, and returns a cost estimate/confirmation before submitting a billable job.
